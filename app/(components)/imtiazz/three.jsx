@@ -390,10 +390,13 @@ function makeRun(THREE, { small, dpr, canvas, emit, opts }) {
   const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
   camera.position.set(0, 0.6, 10);
   const root = new THREE.Group(); scene.add(root);
+  /* opts.count: number of stages (default 5, as on the home page; up to 7) */
+  const count = Math.max(2, Math.min(7, opts?.count ?? 5));
   const geos = [
     new THREE.OctahedronGeometry(0.62), new THREE.IcosahedronGeometry(0.62, 0), new THREE.TorusGeometry(0.5, 0.16, 10, 28),
-    new THREE.BoxGeometry(0.85, 0.85, 0.85), new THREE.DodecahedronGeometry(0.62),
-  ];
+    new THREE.BoxGeometry(0.85, 0.85, 0.85), new THREE.DodecahedronGeometry(0.62), new THREE.TetrahedronGeometry(0.7),
+    new THREE.TorusKnotGeometry(0.36, 0.12, 48, 8),
+  ].slice(0, count);
   const lime = new THREE.Color(LIME), white = new THREE.Color(0xededef), vio = new THREE.Color(VIO);
   const nodes = geos.map((g, i) => {
     const grp = new THREE.Group();
@@ -422,7 +425,7 @@ function makeRun(THREE, { small, dpr, canvas, emit, opts }) {
   const layout = (aspect) => {
     const vertical = aspect < 0.95;
     nodes.forEach((n, i) => {
-      const u = i / 4 - 0.5;
+      const u = i / (count - 1) - 0.5;
       if (vertical) n.grp.position.set(Math.sin(i * 1.3) * 0.9, -u * 8.2, Math.cos(i * 1.1) * 0.6);
       else n.grp.position.set(u * 9.2, Math.sin(i * 1.4) * 0.7, -Math.abs(u) * 2.2);
     });
